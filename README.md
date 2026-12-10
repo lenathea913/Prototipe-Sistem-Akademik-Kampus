@@ -66,6 +66,8 @@ Hasilnya ada di `build/app/outputs/flutter-apk/app-release.apk`. Salin berkas it
 flutter install
 ```
 
+APK yang sudah jadi juga tersedia di repositori ini: **`release/app-release.apk`** (sekitar 51 MB), dibangun dari kode terbaru di branch `master`. Unduh berkas itu langsung dari GitHub, lalu pasang di ponsel. Nilai SHA-1 berkasnya ada di `release/app-release.apk.sha1`; cocokkan dengan perintah `sha1sum app-release.apk` bila ingin memastikan unduhan tidak rusak.
+
 > Catatan build Windows: `android/gradle.properties` menyetel `kotlin.incremental=false` karena cache incremental Kotlin plugin `shared_preferences_android` gagal ditutup pada Windows dan menggagalkan `assembleRelease`.
 
 ### 6. Masuk ke aplikasi

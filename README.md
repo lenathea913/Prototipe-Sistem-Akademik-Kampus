@@ -92,6 +92,26 @@ Nama dan NIM di atas adalah data fiktif untuk prototipe. KRS tiap akun disimpan 
 | Presensi | Riwayat presensi dua pekan terakhir dengan warna+ikon per status (Hadir, Terlambat, Alpha, Izin, Sakit). |
 | Profil | Data mahasiswa, menu Pengaturan/Bantuan/Tentang, logout dengan dialog konfirmasi. |
 
+## Tangkapan Layar
+
+Aplikasi memakai akun demo Rizky Pratama (NIM `23181001`) pada gambar di bawah ini.
+
+| Login | Beranda |
+|---|---|
+| <img src="screenshots/01-login.png" width="300" alt="Layar login"> | <img src="screenshots/02-beranda.png" width="300" alt="Layar beranda"> |
+
+| Jadwal | KRS |
+|---|---|
+| <img src="screenshots/03-jadwal.png" width="300" alt="Layar jadwal"> | <img src="screenshots/04-krs.png" width="300" alt="Layar KRS"> |
+
+| Nilai | Presensi |
+|---|---|
+| <img src="screenshots/05-nilai.png" width="300" alt="Layar nilai"> | <img src="screenshots/06-presensi.png" width="300" alt="Layar presensi"> |
+
+| Profil |
+|---|
+| <img src="screenshots/07-profil.png" width="300" alt="Layar profil"> |
+
 ## Arsitektur
 
 Pemisahan lapisan mengikuti panduan struktur proyek Flutter — antarmuka, logika, data, dan layanan terpisah:

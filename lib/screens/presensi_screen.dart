@@ -1,9 +1,9 @@
 // lib/screens/presensi_screen.dart
 
 import 'package:flutter/material.dart';
-import '../data/data_lokal.dart';
 import '../models/user_model.dart';
 import '../services/api_service.dart';
+import '../services/sesi.dart';
 import '../utils/constants.dart';
 
 class PresensiScreen extends StatefulWidget {
@@ -33,7 +33,7 @@ class _PresensiScreenState extends State<PresensiScreen> {
     final dariServer = await _apiService.getPresensiHistory();
     _presensiList = dariServer.isNotEmpty
         ? dariServer
-        : presensiLokal()
+        : Sesi.presensi
             .map((m) => PresensiModel.fromJson(m))
             .toList();
 

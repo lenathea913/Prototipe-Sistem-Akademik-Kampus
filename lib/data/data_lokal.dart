@@ -1,5 +1,6 @@
 // lib/data/data_lokal.dart
 
+import '../models/matakuliah_model.dart';
 import '../models/user_model.dart';
 import '../utils/waktu.dart';
 import 'katalog_akademik.dart';
@@ -20,9 +21,12 @@ import 'katalog_akademik.dart';
 ///
 /// Kunci `id` dan `mata_kuliah` ditambahkan di sini karena itulah bentuk yang
 /// dibaca `JadwalModel.fromJson`; katalog model sendiri memakai `nama`.
-List<Map<String, dynamic>> jadwalLokal() {
+List<Map<String, dynamic>> jadwalLokal() => jadwalDari(katalogSemester5);
+
+/// Jadwal untuk sekumpulan mata kuliah milik satu mahasiswa.
+List<Map<String, dynamic>> jadwalDari(List<MataKuliahModel> daftar) {
   var urut = 0;
-  return katalogSemester5.map((m) {
+  return daftar.map((m) {
     return {
       'id': ++urut,
       ...m.toJson(),
@@ -84,7 +88,16 @@ List<Map<String, dynamic>> nilaiLokal() {
 }
 
 /// Riwayat presensi dua minggu terakhir, dibuat mengikuti jadwal kuliah.
-List<Map<String, dynamic>> presensiLokal() {
+List<Map<String, dynamic>> presensiLokal() => presensiDari(katalogSemester5);
+
+/// Riwayat presensi untuk sekumpulan mata kuliah milik satu mahasiswa.
+///
+/// [geser] membuat pola kehadiran berbeda antar akun tanpa mengubah hasil
+/// untuk akun yang sama (deterministik dari tanggal + kode mata kuliah).
+List<Map<String, dynamic>> presensiDari(
+  List<MataKuliahModel> daftar, {
+  int geser = 0,
+}) {
   final hasil = <Map<String, dynamic>>[];
   final hariIni = DateTime.now();
   var urut = 0;
@@ -97,12 +110,13 @@ List<Map<String, dynamic>> presensiLokal() {
     if (tanggal.weekday > 6) continue;
     final hari = hariUntuk(tanggal);
 
-    for (final matkul in katalogSemester5) {
+    for (final matkul in daftar) {
       if (matkul.hari != hari) continue;
 
       // Status hadir diacak secara deterministik dari tanggal dan kode mata
       // kuliah supaya tampilan tidak berubah setiap kali aplikasi dibuka.
-      final benih = (tanggal.day * 31 + matkul.kode.hashCode.abs()) % 10;
+      final benih =
+          (tanggal.day * 31 + matkul.kode.hashCode.abs() + geser) % 10;
       final (status, keterangan) = switch (benih) {
         0 => ('Izin', 'Izin dosen wali'),
         1 => ('Sakit', 'Surat keterangan dokter'),
@@ -160,5 +174,5 @@ UserModel profilLokal() => mahasiswaContoh;
 ///
 /// Dipakai ketika backend tidak dapat dihubungi supaya prototipe tetap bisa
 /// dijalankan. Kredensial ditampilkan pada layar login.
-const String kNimDemo = '240605110150';
-const String kSandiDemo = 'kampusku123';
+const String kNimDemo = '00000000';
+const String kSandiDemo = 'demo12345';

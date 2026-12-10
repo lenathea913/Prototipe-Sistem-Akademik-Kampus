@@ -1,7 +1,7 @@
 // lib/screens/login_screen.dart
 
 import 'package:flutter/material.dart';
-import '../data/data_lokal.dart';
+import '../data/akun_mahasiswa.dart';
 import '../services/api_service.dart';
 import '../utils/constants.dart';
 import 'dashboard_screen.dart';
@@ -63,6 +63,58 @@ class _LoginScreenState extends State<LoginScreen> {
         }
       }
     }
+  }
+
+  /// Satu baris akun prototipe; menekannya mengisi NIM dan sandi di form.
+  Widget _kartuAkun(AkunMahasiswa akun) {
+    return InkWell(
+      onTap: () {
+        setState(() {
+          _nimController.text = akun.profil.nim;
+          _passwordController.text = akun.sandi;
+        });
+        FocusScope.of(context).unfocus();
+      },
+      borderRadius: BorderRadius.circular(8),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    akun.profil.nama,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    'NIM: ${akun.profil.nim}',
+                    style: const TextStyle(
+                      color: Colors.white70,
+                      fontSize: 11.5,
+                    ),
+                  ),
+                  Text(
+                    'Sandi: ${akun.sandi} • ${akun.profil.prodi}',
+                    style: const TextStyle(
+                      color: Colors.white60,
+                      fontSize: 11,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const Icon(Icons.arrow_forward_ios, size: 12, color: Colors.white54),
+          ],
+        ),
+      ),
+    );
   }
 
   @override
@@ -229,11 +281,11 @@ class _LoginScreenState extends State<LoginScreen> {
                     const SizedBox(height: 24),
 
                     // ============================================
-                    // PETUNJUK MODE PROTOTIPE
+                    // DAFTAR AKUN PROTOTIPE
                     // ============================================
-                    // Prototipe Tahap 3 dijalankan tanpa backend, jadi login
-                    // divalidasi secara lokal. Kredensialnya ditampilkan di
-                    // sini supaya pengguna tidak perlu menebak-nebak.
+                    // Prototipe dijalankan tanpa backend, jadi login
+                    // divalidasi terhadap daftar akun di data/akun_mahasiswa.dart.
+                    // Ketuk salah satu akun untuk mengisi form otomatis.
                     Container(
                       width: double.infinity,
                       padding: const EdgeInsets.all(12),
@@ -244,26 +296,26 @@ class _LoginScreenState extends State<LoginScreen> {
                           color: Colors.white.withValues(alpha: 0.35),
                         ),
                       ),
-                      child: const Column(
+                      child: Column(
                         children: [
-                          Text(
-                            'Mode Prototipe (tanpa server)',
+                          const Text(
+                            'Akun Prototipe (tanpa server)',
                             style: TextStyle(
                               color: Colors.white,
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
                             ),
                           ),
-                          SizedBox(height: 4),
-                          Text(
-                            'NIM: $kNimDemo\nSandi: $kSandiDemo',
-                            textAlign: TextAlign.center,
+                          const SizedBox(height: 2),
+                          const Text(
+                            'Ketuk salah satu akun untuk mengisi form',
                             style: TextStyle(
-                              color: Colors.white70,
-                              fontSize: 12,
-                              height: 1.4,
+                              color: Colors.white60,
+                              fontSize: 11,
                             ),
                           ),
+                          const SizedBox(height: 6),
+                          for (final akun in daftarAkun) _kartuAkun(akun),
                         ],
                       ),
                     ),

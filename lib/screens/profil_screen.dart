@@ -1,9 +1,9 @@
 // lib/screens/profil_screen.dart
 
 import 'package:flutter/material.dart';
-import '../data/data_lokal.dart';
 import '../models/user_model.dart';
 import '../services/api_service.dart';
+import '../services/sesi.dart';
 import '../utils/constants.dart';
 import 'login_screen.dart';
 
@@ -32,7 +32,7 @@ class _ProfilScreenState extends State<ProfilScreen> {
 
     if (!mounted) return;
     setState(() {
-      _user = user ?? profilLokal();
+      _user = user ?? Sesi.profil;
       _isLoading = false;
     });
   }

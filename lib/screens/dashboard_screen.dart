@@ -3,9 +3,9 @@
 import 'package:flutter/material.dart';
 
 import '../data/data_lokal.dart';
-import '../data/katalog_akademik.dart';
 import '../models/matakuliah_model.dart';
 import '../services/krs_service.dart';
+import '../services/sesi.dart';
 import '../utils/constants.dart';
 import '../utils/waktu.dart';
 import '../widgets/custom_widgets.dart';
@@ -113,7 +113,7 @@ class HomeTabState extends State<HomeTab> {
   /// Muat ulang isi KRS dari penyimpanan lokal.
   Future<void> muatUlang() async {
     setState(() => _isLoading = true);
-    final tersimpan = await KrsService.muatKrs();
+    final tersimpan = await KrsService.muatUntukAkun(Sesi.nim, Sesi.krsAwal);
     if (!mounted) return;
     setState(() {
       _krs
@@ -189,7 +189,7 @@ class HomeTabState extends State<HomeTab> {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          mahasiswaContoh.nama,
+                          Sesi.profil.nama,
                           style: const TextStyle(
                             color: Colors.white,
                             fontSize: 22,
@@ -198,8 +198,8 @@ class HomeTabState extends State<HomeTab> {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          '${mahasiswaContoh.prodi} • '
-                          'Semester ${mahasiswaContoh.semester}',
+                          '${Sesi.profil.prodi} • '
+                          'Semester ${Sesi.profil.semester}',
                           style: const TextStyle(
                             color: Colors.white60,
                             fontSize: 12,
@@ -297,57 +297,68 @@ class HomeTabState extends State<HomeTab> {
                   const SizedBox(height: 12),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 16),
-                    child: GridView.count(
-                      crossAxisCount: 4,
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      children: [
-                        MenuCard(
-                          title: 'Isi\nKRS',
-                          icon: Icons.playlist_add_check,
-                          color: AppColors.primaryColor,
-                          onTap: widget.onBukaKrs,
-                        ),
-                        MenuCard(
-                          title: 'Jadwal\nKuliah',
-                          icon: Icons.schedule,
-                          color: AppColors.accentColor,
-                          onTap: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) => const JadwalScreen(),
-                              ),
-                            );
-                          },
-                        ),
-                        MenuCard(
-                          title: 'Lihat\nNilai',
-                          icon: Icons.grade,
-                          color: AppColors.successColor,
-                          onTap: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) => const NilaiScreen(),
-                              ),
-                            );
-                          },
-                        ),
-                        MenuCard(
-                          title: 'Profil\nSaya',
-                          icon: Icons.person,
-                          color: AppColors.warningColor,
-                          onTap: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) => const ProfilScreen(),
-                              ),
-                            );
-                          },
-                        ),
-                      ],
+                    // Di layar HP, empat kartu dalam satu baris membuat isi
+                    // kartu terpotong; dua kolom lebih lega. Layar lebar
+                    // (tablet/desktop) tetap memakai empat kolom.
+                    child: LayoutBuilder(
+                      builder: (context, batasan) {
+                        final kolom = batasan.maxWidth >= 520 ? 4 : 2;
+                        return GridView.count(
+                          crossAxisCount: kolom,
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          mainAxisSpacing: 12,
+                          crossAxisSpacing: 12,
+                          childAspectRatio: kolom == 4 ? 0.95 : 1.15,
+                          children: [
+                            MenuCard(
+                              title: 'Isi\nKRS',
+                              icon: Icons.playlist_add_check,
+                              color: AppColors.primaryColor,
+                              onTap: widget.onBukaKrs,
+                            ),
+                            MenuCard(
+                              title: 'Jadwal\nKuliah',
+                              icon: Icons.schedule,
+                              color: AppColors.accentColor,
+                              onTap: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) => const JadwalScreen(),
+                                  ),
+                                );
+                              },
+                            ),
+                            MenuCard(
+                              title: 'Lihat\nNilai',
+                              icon: Icons.grade,
+                              color: AppColors.successColor,
+                              onTap: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) => const NilaiScreen(),
+                                  ),
+                                );
+                              },
+                            ),
+                            MenuCard(
+                              title: 'Profil\nSaya',
+                              icon: Icons.person,
+                              color: AppColors.warningColor,
+                              onTap: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) => const ProfilScreen(),
+                                  ),
+                                );
+                              },
+                            ),
+                          ],
+                        );
+                      },
                     ),
                   ),
 
@@ -391,8 +402,7 @@ class HomeTabState extends State<HomeTab> {
                         dosen: matkul.dosen,
                         waktu: matkul.rentangJam,
                         ruangan: matkul.ruangan,
-                        accentColor:
-                            _warnaAksen[index % _warnaAksen.length],
+                        accentColor: _warnaAksen[index % _warnaAksen.length],
                       );
                     }),
 
@@ -426,8 +436,8 @@ class HomeTabState extends State<HomeTab> {
                         leading: Container(
                           padding: const EdgeInsets.all(12),
                           decoration: BoxDecoration(
-                            color: AppColors.successColor
-                                .withValues(alpha: 0.1),
+                            color:
+                                AppColors.successColor.withValues(alpha: 0.1),
                             borderRadius: BorderRadius.circular(12),
                           ),
                           child: const Icon(
@@ -440,7 +450,7 @@ class HomeTabState extends State<HomeTab> {
                           style: TextStyle(fontWeight: FontWeight.w600),
                         ),
                         subtitle: Text(
-                          'Kehadiran ${hitungKehadiran(presensiLokal())}% '
+                          'Kehadiran ${hitungKehadiran(Sesi.presensi)}% '
                           'dua pekan terakhir',
                         ),
                         trailing: const Icon(Icons.chevron_right),

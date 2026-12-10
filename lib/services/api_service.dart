@@ -5,10 +5,12 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../data/data_lokal.dart';
+import '../data/akun_mahasiswa.dart';
 import '../models/matakuliah_model.dart';
 import '../models/user_model.dart';
 import '../utils/constants.dart';
+import 'krs_service.dart';
+import 'sesi.dart';
 
 /// Lapisan akses data akademik.
 ///
@@ -86,6 +88,7 @@ class ApiService {
         final user = UserModel.fromJson(
           (data['user'] ?? const {}) as Map<String, dynamic>,
         );
+        Sesi.pulihkan(user.nim);
 
         // Simpan token ke local storage
         final prefs = await SharedPreferences.getInstance();
@@ -112,23 +115,30 @@ class ApiService {
 
   /// Autentikasi lokal untuk prototipe tanpa backend.
   ///
-  /// Hanya menerima kredensial pada [kNimDemo]/[kSandiDemo]. Kegagalan kredensial
-  /// tetap dilaporkan sebagai kegagalan, bukan dianggap berhasil.
+  /// Kredensial dicocokkan dengan [daftarAkun] (beberapa mahasiswa prototipe).
+  /// Kegagalan kredensial tetap dilaporkan sebagai kegagalan, bukan dianggap
+  /// berhasil.
   Future<Map<String, dynamic>> _loginLokal(String nim, String password) async {
-    if (nim != kNimDemo || password != kSandiDemo) {
+    final akun = cariAkun(nim, password);
+    if (akun == null) {
       return {
         'success': false,
-        'message': 'NIM atau kata sandi salah. '
-            'Gunakan $kNimDemo / $kSandiDemo untuk mode prototipe.',
+        'message': 'NIM atau kata sandi salah. Pilih salah satu akun '
+            'prototipe di bawah untuk masuk.',
       };
     }
 
-    final user = profilLokal();
+    final user = akun.profil;
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(AppConstants.tokenKey, 'token-lokal');
     await prefs.setInt(AppConstants.userIdKey, user.id);
     await prefs.setString(AppConstants.userNameKey, user.nama);
     await prefs.setString(AppConstants.userNimKey, user.nim);
+
+    Sesi.masuk(akun);
+    // Isi KRS bawaan akun ini dipakai sekali; sesudahnya pilihan mahasiswa
+    // yang tersimpan yang dipakai.
+    await KrsService.muatUntukAkun(akun.profil.nim, akun.krsAwal);
 
     return {'success': true, 'message': 'Login berhasil', 'data': user};
   }
@@ -213,6 +223,7 @@ class ApiService {
   // LOGOUT
   // ============================================
   Future<void> logout() async {
+    Sesi.keluar();
     final prefs = await SharedPreferences.getInstance();
     // Hapus kredensial sesi saja; pilihan KRS sengaja dipertahankan supaya
     // mahasiswa tidak kehilangan isi KRS hanya karena keluar dan masuk lagi.

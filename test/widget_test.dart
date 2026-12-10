@@ -113,7 +113,7 @@ void main() {
     await _login(tester);
 
     expect(find.text('Selamat Datang,'), findsOneWidget);
-    expect(find.text('Ryan Athallah Subekti'), findsOneWidget);
+    expect(find.text('Mahasiswa Demo'), findsOneWidget);
   });
 
   testWidgets('login dengan sandi salah ditolak', (tester) async {

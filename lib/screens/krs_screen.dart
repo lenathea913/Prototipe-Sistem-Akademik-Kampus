@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../data/katalog_akademik.dart';
 import '../models/matakuliah_model.dart';
 import '../services/krs_service.dart';
+import '../services/sesi.dart';
 import '../utils/constants.dart';
 import '../utils/waktu.dart';
 
@@ -42,7 +43,8 @@ class _KrsScreenState extends State<KrsScreen> {
   Future<void> _muat() async {
     setState(() => _isLoading = true);
 
-    final tersimpan = await KrsService.muatKrs();
+    final tersimpan =
+        await KrsService.muatUntukAkun(Sesi.nim, Sesi.krsAwal);
     // Katalog disaring supaya hanya mata kuliah yang tersedia yang tampil.
     // Urutan mengikuti `urutkanJadwal` agar tidak berubah-ubah.
     final katalog = urutkanJadwal(List.of(katalogSemester5));
@@ -128,7 +130,7 @@ class _KrsScreenState extends State<KrsScreen> {
       }
     }
 
-    await KrsService.simpanKrs(_dipilih);
+    await KrsService.simpanKrs(_dipilih, nim: Sesi.nim);
     if (!mounted) return;
 
     final hariIni = hariUntuk(DateTime.now());
@@ -171,7 +173,7 @@ class _KrsScreenState extends State<KrsScreen> {
     );
 
     if (konfirmasi != true) return;
-    await KrsService.kosongkanKrs();
+    await KrsService.kosongkanKrs(nim: Sesi.nim);
     if (!mounted) return;
     setState(() => _dipilih.clear());
     _tampilkanPesan('KRS dikosongkan.');

@@ -1,8 +1,84 @@
 # KampusKu — Prototipe Sistem Akademik Kampus
 
-Aplikasi sistem informasi akademik cross-platform untuk mahasiswa, dibangun dengan **Flutter**
+Aplikasi sistem informasi akademik cross-platform untuk mahasiswa, dibangun dengan **Flutter**.
 
-**Judul:** Prototipe Sistem Akademik Kampus Flutter dengan Arsitektur Offline-First dan Evaluasi Konsistensi Sinkronisasi
+**Judul:** Prototipe Sistem Akademik Kampus Flutter dengan Arsitektur Offline-First
+
+## Cara Instalasi
+
+### 1. Siapkan alat yang dibutuhkan
+
+| Alat | Versi | Keterangan |
+|---|---|---|
+| Flutter SDK | 3.0 atau lebih baru | Wajib. Unduh di <https://docs.flutter.dev/get-started/install> |
+| Dart | ikut Flutter SDK | Tidak perlu dipasang terpisah |
+| Android Studio | versi terbaru | Untuk emulator Android dan Android SDK |
+| Git | versi terbaru | Untuk mengunduh kode |
+
+Cek Flutter sudah terpasang:
+
+```bash
+flutter doctor
+```
+
+Semua tanda centang hijau pada bagian yang Anda pakai (Android atau Windows) berarti siap. Jika ada tanda silang, ikuti saran perintah yang ditampilkan.
+
+### 2. Unduh kode
+
+```bash
+git clone https://github.com/lenathea913/Prototipe-Sistem-Akademik-Kampus.git
+cd Prototipe-Sistem-Akademik-Kampus
+```
+
+Atau tekan tombol **Code → Download ZIP** di GitHub, lalu ekstrak foldernya.
+
+### 3. Pasang dependensi
+
+```bash
+flutter pub get
+```
+
+Perintah ini mengunduh semua pustaka pada `pubspec.yaml` (`provider`, `http`, `shared_preferences`, `google_fonts`, `flutter_svg`, `intl`, `pull_to_refresh`, `fl_chart`).
+
+### 4. Jalankan aplikasi
+
+Pilih salah satu target:
+
+```bash
+flutter run -d windows    # aplikasi desktop Windows
+flutter run -d chrome     # browser Chrome
+flutter run               # perangkat/emulator yang terdeteksi
+```
+
+Di Windows, Anda juga bisa menjalankan `start.bat` dengan klik dua kali. Berkas itu memeriksa Flutter, menjalankan `flutter pub get`, lalu menanyakan target (Windows, Chrome, Edge, atau otomatis).
+
+Untuk emulator Android: buka **Android Studio → Device Manager → Create Device**, pilih model ponsel dan sistem Android, lalu tekan **Run**. Sesudah emulator hidup, jalankan `flutter run`.
+
+### 5. Bangun APK untuk ponsel Android
+
+```bash
+flutter build apk --release
+```
+
+Hasilnya ada di `build/app/outputs/flutter-apk/app-release.apk`. Salin berkas itu ke ponsel, lalu pasang (izinkan "install dari sumber tidak dikenal"). Atau pasang langsung lewat kabel:
+
+```bash
+flutter install
+```
+
+> Catatan build Windows: `android/gradle.properties` menyetel `kotlin.incremental=false` karena cache incremental Kotlin plugin `shared_preferences_android` gagal ditutup pada Windows dan menggagalkan `assembleRelease`.
+
+### 6. Masuk ke aplikasi
+
+Aplikasi berjalan tanpa server (mode prototipe). Data akun ada di `lib/data/akun_mahasiswa.dart`, dan setiap akun punya jadwal, KRS, nilai, serta presensi sendiri. Ketuk salah satu akun di layar login untuk mengisi form otomatis.
+
+| NIM | Sandi | Nama | Program Studi | Isi |
+|---|---|---|---|---|
+| `00000000` | `demo12345` | Mahasiswa Demo | Teknik Informatika | Semua mata kuliah semester 5, KRS kosong |
+| `23181001` | `rizky12345` | Rizky Pratama | Sistem Informasi | 5 mata kuliah (13 SKS), KRS terisi |
+| `23181002` | `nadia12345` | Nadia Rahmawati | Teknik Informatika | 6 mata kuliah (18 SKS), KRS terisi |
+
+Nama dan NIM di atas adalah data fiktif untuk prototipe. KRS tiap akun disimpan terpisah (`krs_terpilih_v1_<NIM>`), jadi pilihan satu mahasiswa tidak menimpa yang lain.
 
 ## Fitur
 
@@ -16,24 +92,6 @@ Aplikasi sistem informasi akademik cross-platform untuk mahasiswa, dibangun deng
 | Presensi | Riwayat presensi dua pekan terakhir dengan warna+ikon per status (Hadir, Terlambat, Alpha, Izin, Sakit). |
 | Profil | Data mahasiswa, menu Pengaturan/Bantuan/Tentang, logout dengan dialog konfirmasi. |
 
-## Menjalankan
-
-```bash
-flutter pub get
-flutter run          # perangkat/emulator terdeteksi
-```
-
-Kredensial mode prototipe (tanpa server): NIM `240605110150`, sandi `kampusku123`.
-
-### Membangun APK
-
-```bash
-flutter build apk --release
-# hasil: build/app/outputs/flutter-apk/app-release.apk
-```
-
-> Catatan build Windows: `android/gradle.properties` menyetel `kotlin.incremental=false` karena cache incremental Kotlin plugin `shared_preferences_android` gagal ditutup pada Windows dan menggagalkan `assembleRelease`.
-
 ## Arsitektur
 
 Pemisahan lapisan mengikuti panduan struktur proyek Flutter — antarmuka, logika, data, dan layanan terpisah:
@@ -42,19 +100,14 @@ Pemisahan lapisan mengikuti panduan struktur proyek Flutter — antarmuka, logik
 lib/
 ├── main.dart              # bootstrap, tema, orientasi, home = LoginScreen
 ├── screens/               # 7 layar (UI + state lokal via StatefulWidget)
-│   ├── login_screen.dart      # form + validasi + routing ke dashboard
-│   ├── dashboard_screen.dart  # bottom nav 5 tab + HomeTab (beranda)
-│   ├── jadwal_screen.dart     # filter hari via FilterChip
-│   ├── krs_screen.dart        # ringkasan SKS + daftar katalog + banner pesan
-│   ├── nilai_screen.dart      # kartu IPK + ExpansionTile per matkul
-│   ├── presensi_screen.dart   # riwayat presensi, warna status per kategori
-│   └── profil_screen.dart     # data user + logout berkonfirmasi
-├── models/                # MataKuliahModel, UserModel (+ Jadwal/Nilai/Presensi)
+├── models/                # MataKuliahModel, UserModel
 ├── services/
 │   ├── api_service.dart   # HTTP ke backend, fallback data lokal (timeout 4 dtk)
-│   └── krs_service.dart   # aturan bisnis KRS: batas SKS, bentrok, duplikat
+│   ├── krs_service.dart   # aturan bisnis KRS: batas SKS, bentrok, duplikat
+│   └── sesi.dart          # akun yang sedang login
 ├── data/
 │   ├── katalog_akademik.dart  # 12 mata kuliah Semester 5 + data mahasiswa
+│   ├── akun_mahasiswa.dart    # akun demo beserta data akademiknya
 │   └── data_lokal.dart        # jadwal/nilai/presensi lokal, login lokal
 ├── utils/
 │   ├── constants.dart     # baseUrl, endpoint, kunci penyimpanan, palet warna
@@ -64,39 +117,27 @@ lib/
 
 ### Keputusan desain penting
 
-- **Offline-first (mode prototipe).** Setiap panggilan `ApiService` mencoba backend pada `AppConstants.baseUrl` dengan timeout 4 detik; bila gagal, memakai `data_lokal.dart` / `katalog_akademik.dart`. Aplikasi tetap penuh fungsi tanpa server — inilah dasar klaim arsitektur offline-first pada judul.
-- **Aturan KRS terpusat di `KrsService`.** Validasi bertingkat: duplikat → tidak dikenal → batas 24 SKS → bentrok jadwal, sehingga pesan galat selalu yang paling relevan dan mudah diuji unit-test.
+- **Offline-first (mode prototipe).** Setiap panggilan `ApiService` mencoba backend pada `AppConstants.baseUrl` dengan timeout 4 detik; bila gagal, memakai `data_lokal.dart` / `katalog_akademik.dart`. Aplikasi tetap penuh fungsi tanpa server.
+- **Aturan KRS terpusat di `KrsService`.** Validasi bertingkat: duplikat → tidak dikenal → batas 24 SKS → bentrok jadwal.
 - **Bentrok jadwal memakai rentang setengah terbuka** (`waktu.dart`): kelas yang selesai tepat saat kelas lain mulai **tidak** dianggap bentrok.
-- **Penyimpanan lokal via `shared_preferences`**: pilihan KRS dipertahankan saat logout (hingga sesi/kredensial yang dihapus).
-- **State management `provider`** terdaftar di `pubspec.yaml` dan tersedia bila diperlukan; layar saat ini cukup dengan state lokal karena data per layar dimuat ulang saat dibuka.
+- **Penyimpanan lokal via `shared_preferences`**: pilihan KRS dipertahankan saat logout.
 
 ## Pengujian
 
 ```bash
-flutter analyze    # No issues found
-flutter test       # 43/43 kasus lulus
+flutter analyze
+flutter test
 ```
 
 | Berkas | Cakupan |
 |---|---|
-| `test/krs_service_test.dart` | Unit: parsing waktu, deteksi bentrok, aturan & pesan KRS, validitas katalog nyata. |
+| `test/krs_service_test.dart` | Unit: parsing waktu, deteksi bentrok, aturan & pesan KRS, validitas katalog. |
 | `test/widget_test.dart` | Alur inti: login sukses/gagal/validasi, KRS (tambah, batalkan, batas SKS, simpan). |
-| `test/tahap4_pengujian_test.dart` | Integrasi: navigasi 5 tab, filter jadwal, layar nilai, logout (batal/konfirmasi), pintasan presensi. |
-
-Detail skenario, daftar bug, dan dokumentasi perbaikan: dokumen **Tahap 4** pada folder `../Project/`.
-
-## Dokumentasi proyek
-
-| Dokumen | Isi |
-|---|---|
-| `Project/Tahap 1 - …` | Judul, latar belakang, tujuan, pengguna, kebutuhan, fitur. |
-| `Project/Tahap 2 - …` | Diagram alir, use case, navigasi, model data, wireframe. |
-| `Project/Tahap 4 - …` | Skenario & tabel hasil pengujian, daftar kesalahan, perbaikan, hasil uji pengguna. |
-| `Project/Tahap 5 - …` | Laporan proyek akhir dan bahan presentasi. |
+| `test/tahap4_pengujian_test.dart` | Integrasi: navigasi 5 tab, filter jadwal, layar nilai, logout, pintasan presensi. |
 
 ## Ketergantungan utama
 
-`provider`, `http`, `shared_preferences`, `google_fonts`, `flutter_svg`, `intl`, `pull_to_refresh`, `fl_chart`, `cupertino_icons` — seluruhnya umum dan dicantumkan di `pubspec.yaml` sesuai ketentuan transparansi pustaka eksternal.
+`provider`, `http`, `shared_preferences`, `google_fonts`, `flutter_svg`, `intl`, `pull_to_refresh`, `fl_chart`, `cupertino_icons` — seluruhnya umum dan dicantumkan di `pubspec.yaml`.
 
 ## Lisensi
 

@@ -1,9 +1,9 @@
 // lib/screens/nilai_screen.dart
 
 import 'package:flutter/material.dart';
-import '../data/data_lokal.dart';
 import '../models/user_model.dart';
 import '../services/api_service.dart';
+import '../services/sesi.dart';
 import '../utils/constants.dart';
 
 class NilaiScreen extends StatefulWidget {
@@ -36,7 +36,7 @@ class _NilaiScreenState extends State<NilaiScreen> {
     final dariServer = await _apiService.getNilai();
     _nilaiList = dariServer.isNotEmpty
         ? dariServer
-        : nilaiLokal()
+        : Sesi.nilai
             .map((m) => NilaiModel.fromJson(m))
             .toList();
 

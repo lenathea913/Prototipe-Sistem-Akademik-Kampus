@@ -4,6 +4,7 @@ import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../data/data_lokal.dart';
 import '../data/katalog_akademik.dart';
 import '../models/matakuliah_model.dart';
 
@@ -48,6 +49,15 @@ class KrsService {
 
   /// Kunci penyimpanan pilihan KRS di penyimpanan lokal.
   static const String kunciSimpan = 'krs_terpilih_v1';
+
+  /// Kunci penyimpanan untuk [nim].
+  ///
+  /// Akun demo tetap memakai [kunciSimpan] apa adanya supaya data lama tidak
+  /// hilang; akun lain mendapat kunci sendiri agar KRS tidak saling timpa.
+  static String kunciUntuk(String? nim) {
+    if (nim == null || nim == kNimDemo) return kunciSimpan;
+    return '${kunciSimpan}_$nim';
+  }
 
   /// Jumlah total SKS dari daftar mata kuliah terpilih.
   static int totalSks(List<MataKuliahModel> dipilih) {
@@ -140,9 +150,9 @@ class KrsService {
   /// Ambil KRS tersimpan dari penyimpanan lokal.
   ///
   /// Mengembalikan daftar kosong bila belum pernah menyimpan.
-  static Future<List<MataKuliahModel>> muatKrs() async {
+  static Future<List<MataKuliahModel>> muatKrs({String? nim}) async {
     final prefs = await SharedPreferences.getInstance();
-    final mentah = prefs.getString(kunciSimpan);
+    final mentah = prefs.getString(kunciUntuk(nim));
     if (mentah == null || mentah.isEmpty) return [];
 
     try {
@@ -150,21 +160,46 @@ class KrsService {
       return katalogSemester5.where((m) => daftarKode.contains(m.kode)).toList();
     } on FormatException {
       // Isi penyimpanan rusak: bersihkan supaya aplikasi tetap bisa dipakai.
-      await prefs.remove(kunciSimpan);
+      await prefs.remove(kunciUntuk(nim));
       return [];
     }
   }
 
+  /// Muat KRS milik satu akun; isi bawaan [krsAwal] dipakai sekali saat akun
+  /// pertama kali dibuka, lalu hasilnya disimpan supaya tidak menimpa pilihan
+  /// mahasiswa pada kunjungan berikutnya.
+  static Future<List<MataKuliahModel>> muatUntukAkun(
+    String nim,
+    List<MataKuliahModel> krsAwal,
+  ) async {
+    final prefs = await SharedPreferences.getInstance();
+    final kunci = kunciUntuk(nim);
+    final mentah = prefs.getString(kunci);
+
+    if (mentah == null) {
+      await simpanKrs(krsAwal, nim: nim);
+      return List.of(krsAwal);
+    }
+
+    return muatKrs(nim: nim);
+  }
+
   /// Simpan pilihan KRS ke penyimpanan lokal.
-  static Future<void> simpanKrs(List<MataKuliahModel> dipilih) async {
+  static Future<void> simpanKrs(
+    List<MataKuliahModel> dipilih, {
+    String? nim,
+  }) async {
     final prefs = await SharedPreferences.getInstance();
     final kode = dipilih.map((m) => m.kode).toList();
-    await prefs.setString(kunciSimpan, jsonEncode(kode));
+    await prefs.setString(kunciUntuk(nim), jsonEncode(kode));
   }
 
   /// Hapus seluruh isi KRS.
-  static Future<void> kosongkanKrs() async {
+  ///
+  /// Nilainya disimpan sebagai daftar kosong (bukan dihapus) supaya KRS bawaan
+  /// akun tidak muncul lagi setelah mahasiswa sengaja mengosongkannya.
+  static Future<void> kosongkanKrs({String? nim}) async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.remove(kunciSimpan);
+    await prefs.setString(kunciUntuk(nim), jsonEncode(<String>[]));
   }
 }

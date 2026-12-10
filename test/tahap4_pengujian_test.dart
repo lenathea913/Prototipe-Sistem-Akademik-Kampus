@@ -148,7 +148,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('MASUK'), findsOneWidget);
-      expect(find.text('Mode Prototipe (tanpa server)'), findsOneWidget);
+      expect(find.text('Akun Prototipe (tanpa server)'), findsOneWidget);
     });
   });
 

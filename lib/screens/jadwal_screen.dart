@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../data/data_lokal.dart';
 import '../models/user_model.dart';
 import '../services/api_service.dart';
+import '../services/sesi.dart';
 import '../utils/constants.dart';
 import '../widgets/custom_widgets.dart';
 
@@ -42,7 +43,7 @@ class _JadwalScreenState extends State<JadwalScreen> {
     final dariServer = await _apiService.getJadwal();
     _jadwalList = dariServer.isNotEmpty
         ? dariServer
-        : jadwalLokal()
+        : jadwalDari(Sesi.jadwal)
             .map((m) => JadwalModel.fromJson(m))
             .toList();
 

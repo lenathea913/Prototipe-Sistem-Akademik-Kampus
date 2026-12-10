@@ -134,13 +134,13 @@ const List<MataKuliahModel> katalogSemester5 = [
 
 /// Data mahasiswa yang dipakai ketika backend tidak dapat dihubungi.
 ///
-/// NIM dan nama mengikuti identitas pemilik proyek, bukan tokoh rekaan,
-/// supaya prototipe konsisten dengan dokumen Tahap 1 dan Tahap 2.
+/// Identitas sengaja memakai akun demo anonim, bukan nomor induk mahasiswa
+/// sungguhan, agar kredensial uji yang dipublikasikan tidak memuat data pribadi.
 final UserModel mahasiswaContoh = UserModel(
   id: 1,
-  nim: '240605110150',
-  nama: 'Ryan Athallah Subekti',
-  email: 'ryan.subekti@university.ac.id',
+  nim: '00000000',
+  nama: 'Mahasiswa Demo',
+  email: 'demo@student.uin-malang.ac.id',
   prodi: 'Teknik Informatika',
   fakultas: 'Fakultas Ilmu Komputer',
   semester: 5,
